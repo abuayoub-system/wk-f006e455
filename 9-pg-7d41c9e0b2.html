@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0B1F3A">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -115,7 +117,8 @@ body { background: #f4efec; }
   var API = "https://script.google.com/macros/s/AKfycbzREn7Y1I1tZXjocFWCVOdlXlEJBjdI1qtIqdeJw7FLWAdnwDc28HiSsRmrNFx0FvfJpw/exec";
   var AUDIO = {"g": {"m4a": "1-5f732d3868.m4a", "mp3": "2-24592b2007.mp3"}, "p1": {"m4a": "3-f6cad52ac5.m4a", "mp3": "4-f3534e2d11.mp3"}, "p2": {"m4a": "5-5dbad3745b.m4a", "mp3": "6-d81c21e276.mp3"}, "p3": {"m4a": "7-c17a1c5fab.m4a", "mp3": "8-49bf59f3b6.mp3"}};
   var PERSONAL = {"إسلام ابو خشيم": "p1", "عمرو الوحش": "p2", "بذره حماده": "p3"};
-  var NETERR = 'مش قادر يوصل للسيرفر. اتأكد من النت واضغط "حاول تاني".';
+  var NETERR = 'الاتصال ضعيف دلوقتي. اضغط "حاول تاني".';
+  var slow = false;
   var DAYN = ['الأحد', 'الاثنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
   var KEY = '';
   function cleanKey(s) { s = String(s || ''); try { s = decodeURIComponent(s); } catch (e) { } return s.replace(/^[#?]+/, '').replace(/^(k|key)=/, '').replace(/[^A-Za-z0-9_\-]/g, ''); }
@@ -184,11 +187,35 @@ body { background: #f4efec; }
     }
     once();
   }
+  /* قراءة بدون تعديل: نبعت نفس الطلب أكتر من مرة بالتوازي من غير ما نلغي الأول، وأول رد سليم يكسب */
+  function callRead(fn, args, cb) {
+    var finished = false, started = 0, open = 0, tm = [], slowT, url = API + '?api=1&fn=' + fn + '&args=' + encodeURIComponent(JSON.stringify(args));
+    function finish(e, data, server) { if (finished) return; finished = true; for (var i = 0; i < tm.length; i++) clearTimeout(tm[i]); clearTimeout(slowT); slow = false; cb(e, data, server); }
+    function launch() {
+      if (finished || started >= 5) return;
+      started++; open++;
+      var x = new XMLHttpRequest(), ended = false;
+      function end(ok) { if (ended) return; ended = true; open--; if (!ok && !finished) { if (started < 5) { tm.push(setTimeout(launch, 1500)); } else if (open <= 0) finish('net'); } }
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4 || ended) return;
+        if (x.status !== 200) { end(false); return; }
+        var b; try { b = JSON.parse(x.responseText); } catch (e) { end(false); return; }
+        end(true);
+        if (!b.ok) { finish(b.error || 'حصلت مشكلة', null, true); return; }
+        finish(null, b.data);
+      };
+      try { x.open('GET', url + '&_=' + new Date().getTime() + started, true); x.send(); } catch (e2) { end(false); }
+    }
+    launch();
+    tm.push(setTimeout(launch, 7000)); tm.push(setTimeout(launch, 16000)); tm.push(setTimeout(launch, 28000));
+    tm.push(setTimeout(function () { finish('net'); }, 55000));
+    slowT = setTimeout(function () { if (!finished) { slow = true; render(); } }, 6000);
+  }
   function cacheKey() { return 'wk-cache-' + KEY; }
   function run(fn, args, after) {
     harvest(); busy = true; err = ''; render();
     var read = fn === 'getView';
-    call(fn, args, read ? [12000, 20000, 30000] : [40000], function (e, data, server) {
+    (read ? function (c) { callRead(fn, args, c); } : function (c) { call(fn, args, [40000], c); })(function (e, data, server) {
       busy = false;
       if (e) {
         err = (e === 'net') ? (read ? NETERR : 'العملية ماتأكدتش بسبب النت. اضغط "تحديث" وشوف الحالة قبل ما تعيدها.') : e;
@@ -432,7 +459,7 @@ body { background: #f4efec; }
     var d = busy ? ' disabled' : '';
     if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div><div class="wk-card"><div class="wk-sub">أو الصق اللينك كله أو كود الدخول (الجزء اللي بعد علامة #) هنا:</div><input id="wk-kin" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #C9A24B"><button type="button" class="wk-btn wk-full" data-act="kentry">دخول</button></div>';
     if (err) h += '<div class="wk-err">' + esc(err) + '<div class="wk-mt"><button type="button" class="wk-btn" data-act="reload">' + (view ? 'تحديث' : 'حاول تاني') + '</button></div></div>';
-    if (KEY && !view && !err) h += '<div class="wk-card"><div class="wk-sub">جاري التحميل... لو النت بطيء استنى شوية، هنحاول تلقائي.</div></div>';
+    if (KEY && !view && !err) h += '<div class="wk-card"><div class="wk-sub">' + (slow ? 'الاتصال بطيء شوية دلوقتي، لحظة وهيفتح لوحده. مفيش حاجة تعملها.' : 'جاري التحميل...') + '</div></div>';
     if (view && stale && busy && !err) h += '<div class="wk-sub">آخر بيانات محفوظة، جاري التحديث...</div>';
     if (view && stale && !busy && !err) h += '<div class="wk-sub">البيانات دي قديمة. <button type="button" class="wk-btn wk-ghost" data-act="reload">تحديث</button></div>';
     var admin = !!(view && view.admin), i;
