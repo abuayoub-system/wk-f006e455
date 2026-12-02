@@ -304,7 +304,7 @@ body { background: #f4efec; }
 
 
   /* ---------- قفل شاشة المسؤول (للمسؤول بس) ---------- */
-  var LK = { ok: false, pin: '', first: '', stage: '', msg: '', tries: 0, until: 0, hid: 0 };
+  var LK = { pre: false, ok: false, pin: '', first: '', stage: '', msg: '', tries: 0, until: 0, hid: 0 };
   function lkGet() { try { return JSON.parse(window.localStorage.getItem('wk-lock') || 'null'); } catch (e) { return null; } }
   function lkSet(o) { try { window.localStorage.setItem('wk-lock', JSON.stringify(o)); } catch (e) { } }
   function b64(buf) { var a = new Uint8Array(buf), s = '', i; for (i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
@@ -318,7 +318,7 @@ body { background: #f4efec; }
     cb(simpleHash(s));
   }
   function simpleHash(s) { var h = 5381, i; for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'x' + h; }
-  function lkNeeded() { return !!(view && view.admin && !LK.ok); }
+  function lkNeeded() { return !LK.ok && !!((view && view.admin) || LK.pre); }
   function lkHtml() {
     var cfg = lkGet(), h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div><div class="wk-card wk-lk">';
     var setup = !cfg;
@@ -334,7 +334,7 @@ body { background: #f4efec; }
     return h;
   }
   function lkRender() { app.innerHTML = lkHtml(); }
-  function lkDone() { LK.ok = true; LK.pin = ''; LK.first = ''; LK.stage = ''; LK.msg = ''; LK.tries = 0; render(); }
+  function lkDone() { var wasPre = LK.pre; LK.pre = false; LK.ok = true; LK.pin = ''; LK.first = ''; LK.stage = ''; LK.msg = ''; LK.tries = 0; if (wasPre) { render(); reload(); } else { render(); } }
   function lkOffer() {
     /* بعد ما الرقم يتحفظ: نعرض تفعيل البصمة لو الجهاز بيدعمها */
     var cfg = lkGet();
@@ -370,7 +370,7 @@ body { background: #f4efec; }
       if (LK.stage !== 'confirm') { LK.first = pin; LK.pin = ''; LK.stage = 'confirm'; LK.msg = ''; lkRender(); return; }
       if (pin !== LK.first) { LK.pin = ''; LK.first = ''; LK.stage = ''; LK.msg = 'الرقمين مش زي بعض. ابدأ من تاني.'; lkRender(); return; }
       var salt = b64(rnd(12));
-      hashPin(pin, salt, function (hh) { lkSet({ salt: salt, h: hh, cred: '' }); LK.pin = ''; LK.first = ''; LK.stage = ''; lkOffer(); });
+      hashPin(pin, salt, function (hh) { lkSet({ salt: salt, h: hh, cred: '', k: simpleHash(KEY) }); LK.pin = ''; LK.first = ''; LK.stage = ''; lkOffer(); });
       return;
     }
     if (Date.now() < LK.until) { LK.msg = 'استنى شوية وجرب تاني'; LK.pin = ''; lkRender(); return; }
@@ -617,6 +617,7 @@ body { background: #f4efec; }
   var cached = null;
   try { var tx = window.localStorage.getItem(cacheKey()); cached = tx ? JSON.parse(tx) : null; } catch (e5) { cached = null; }
   if (cached) { view = cached; stale = true; if (cached.worker) { S.nm = cached.worker.name || ''; S.mo = cached.worker.monthly ? String(cached.worker.monthly) : ''; S.hp = String(cached.worker.hpd); } }
+  var lc0 = lkGet(); if (lc0 && lc0.k && lc0.k === simpleHash(KEY)) { LK.pre = true; render(); return; }
   reload();
 })();
 </script>
