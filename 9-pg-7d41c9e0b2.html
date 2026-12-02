@@ -97,6 +97,11 @@ body { background: #f4efec; }
 .wk-welcome span { display: block; }
 .wk-playerr { color: #ffb4a8; font-size: 13px; margin-top: 8px; }
 
+
+.wk-lk { text-align: center; padding: 8px 0 4px; }
+.wk-dots { font-size: 30px; letter-spacing: 10px; color: #C9A24B; min-height: 44px; direction: ltr; }
+.wk-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px auto; max-width: 280px; direction: ltr; }
+.wk-pad button { padding: 16px 0; font-size: 22px; font-weight: 700; border-radius: 14px; border: 1px solid rgba(201,162,75,.5); background: #13305A; color: #fff; font-family: inherit; }
 </style>
 </head>
 <body>
@@ -297,6 +302,101 @@ body { background: #f4efec; }
   }
   function calcRender() { var b = document.getElementById('calcbox'); if (b) b.innerHTML = calcHtml(); }
 
+
+  /* ---------- قفل شاشة المسؤول (للمسؤول بس) ---------- */
+  var LK = { ok: false, pin: '', first: '', stage: '', msg: '', tries: 0, until: 0, hid: 0 };
+  function lkGet() { try { return JSON.parse(window.localStorage.getItem('wk-lock') || 'null'); } catch (e) { return null; } }
+  function lkSet(o) { try { window.localStorage.setItem('wk-lock', JSON.stringify(o)); } catch (e) { } }
+  function b64(buf) { var a = new Uint8Array(buf), s = '', i; for (i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function rnd(n) { var a = new Uint8Array(n); (window.crypto || window.msCrypto).getRandomValues(a); return a; }
+  function hashPin(pin, salt, cb) {
+    var s = pin + ':' + salt;
+    try {
+      if (window.crypto && window.crypto.subtle) { window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (d) { cb(b64(d)); }, function () { cb(simpleHash(s)); }); return; }
+    } catch (e) { }
+    cb(simpleHash(s));
+  }
+  function simpleHash(s) { var h = 5381, i; for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'x' + h; }
+  function lkNeeded() { return !!(view && view.admin && !LK.ok); }
+  function lkHtml() {
+    var cfg = lkGet(), h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div><div class="wk-card wk-lk">';
+    var setup = !cfg;
+    if (setup) h += '<div class="wk-h2">اقفل تطبيق المسؤول</div><div class="wk-sub">' + (LK.stage === 'confirm' ? 'اكتب الرقم السري تاني للتأكيد' : 'اختار رقم سري (٤ لـ ٨ أرقام). هيتحفظ على موبايلك بس.') + '</div>';
+    else h += '<div class="wk-h2">التطبيق مقفول</div><div class="wk-sub">اكتب الرقم السري' + (cfg.cred ? ' أو افتح بالبصمة' : '') + '</div>';
+    h += '<div class="wk-dots">' + (LK.pin ? new Array(LK.pin.length + 1).join('•') : '&nbsp;') + '</div>';
+    if (LK.msg) h += '<div class="wk-err">' + esc(LK.msg) + '</div>';
+    h += '<div class="wk-pad">';
+    var n; for (n = 1; n <= 9; n++) h += '<button type="button" data-lk="d" data-v="' + n + '">' + n + '</button>';
+    h += '<button type="button" data-lk="x">⌫</button><button type="button" data-lk="d" data-v="0">0</button><button type="button" data-lk="ok" style="background:#C9A24B;color:#0B1F3A">✓</button></div>';
+    if (!setup && cfg.cred) h += '<div class="wk-mt"><button type="button" class="wk-btn wk-full" data-lk="bio">فتح بالبصمة / الوجه</button></div>';
+    h += '</div><div class="wk-foot">Designed &amp; Developed by Abdullah Ayoub</div></div>';
+    return h;
+  }
+  function lkRender() { app.innerHTML = lkHtml(); }
+  function lkDone() { LK.ok = true; LK.pin = ''; LK.first = ''; LK.stage = ''; LK.msg = ''; LK.tries = 0; render(); }
+  function lkOffer() {
+    /* بعد ما الرقم يتحفظ: نعرض تفعيل البصمة لو الجهاز بيدعمها */
+    var cfg = lkGet();
+    try {
+      if (window.PublicKeyCredential && window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && navigator.credentials) {
+        window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (av) {
+          if (!av) { lkDone(); return; }
+          LK.stage = 'bio-offer';
+          app.innerHTML = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div><div class="wk-card wk-lk"><div class="wk-h2">تفعيل البصمة / الوجه؟</div><div class="wk-sub">تفتح بيها التطبيق بدل الرقم السري. الرقم السري يفضل احتياطي.</div><button type="button" class="wk-btn wk-full" data-lk="bio-on">تفعيل</button><div class="wk-mt"><button type="button" class="wk-btn wk-ghost wk-full" data-lk="bio-skip">مش دلوقتي</button></div></div></div>';
+        }, function () { lkDone(); });
+        return;
+      }
+    } catch (e) { }
+    lkDone();
+  }
+  function lkBioOn() {
+    try {
+      navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Abu Ayoub', id: location.hostname }, user: { id: rnd(16), name: 'admin', displayName: 'Admin' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, attestation: 'none', timeout: 60000 } }).then(function (c) {
+        var cfg = lkGet() || {}; cfg.cred = b64(c.rawId); lkSet(cfg); lkDone();
+      }, function () { lkDone(); });
+    } catch (e) { lkDone(); }
+  }
+  function lkBio() {
+    var cfg = lkGet(); if (!cfg || !cfg.cred) return;
+    try {
+      navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb64(cfg.cred), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } }).then(function () { lkDone(); }, function () { LK.msg = 'ما تمش التحقق. اكتب الرقم السري.'; lkRender(); });
+    } catch (e) { LK.msg = 'البصمة مش متاحة. اكتب الرقم السري.'; lkRender(); }
+  }
+  function lkSubmit() {
+    var cfg = lkGet(), pin = LK.pin;
+    if (pin.length < 4) { LK.msg = 'الرقم السري لازم ٤ أرقام على الأقل'; lkRender(); return; }
+    if (!cfg) {
+      if (LK.stage !== 'confirm') { LK.first = pin; LK.pin = ''; LK.stage = 'confirm'; LK.msg = ''; lkRender(); return; }
+      if (pin !== LK.first) { LK.pin = ''; LK.first = ''; LK.stage = ''; LK.msg = 'الرقمين مش زي بعض. ابدأ من تاني.'; lkRender(); return; }
+      var salt = b64(rnd(12));
+      hashPin(pin, salt, function (hh) { lkSet({ salt: salt, h: hh, cred: '' }); LK.pin = ''; LK.first = ''; LK.stage = ''; lkOffer(); });
+      return;
+    }
+    if (Date.now() < LK.until) { LK.msg = 'استنى شوية وجرب تاني'; LK.pin = ''; lkRender(); return; }
+    hashPin(pin, cfg.salt, function (hh) {
+      if (hh === cfg.h) { lkDone(); return; }
+      LK.tries++; LK.pin = ''; LK.msg = 'الرقم غلط'; if (LK.tries >= 5) { LK.until = Date.now() + 30000; LK.msg = 'غلط ٥ مرات. استنى ٣٠ ثانية.'; LK.tries = 0; }
+      lkRender();
+    });
+  }
+  app.addEventListener('click', function (ev) {
+    var el = ev.target; while (el && el !== app && !(el.getAttribute && el.getAttribute('data-lk'))) el = el.parentNode;
+    if (!el || el === app) return;
+    ev.stopPropagation();
+    var a = el.getAttribute('data-lk');
+    if (a === 'd') { if (LK.pin.length < 8) { LK.pin += el.getAttribute('data-v'); LK.msg = ''; lkRender(); } }
+    else if (a === 'x') { LK.pin = LK.pin.slice(0, -1); lkRender(); }
+    else if (a === 'ok') lkSubmit();
+    else if (a === 'bio') lkBio();
+    else if (a === 'bio-on') lkBioOn();
+    else if (a === 'bio-skip') lkDone();
+  }, true);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { LK.hid = Date.now(); }
+    else if (view && view.admin && LK.ok && LK.hid && Date.now() - LK.hid > 20000) { LK.ok = false; LK.pin = ''; LK.msg = ''; render(); }
+  });
+
   /* ---------- render ---------- */
   function g(id) { return document.getElementById(id); }
   function harvest() {
@@ -305,6 +405,7 @@ body { background: #f4efec; }
     el = g('all'); if (el) S.all = el.checked;
   }
   function render() {
+    if (lkNeeded()) { lkRender(); return; }
     var h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div>';
     var d = busy ? ' disabled' : '';
     if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div><div class="wk-card"><div class="wk-sub">أو الصق كود الدخول (الجزء اللي بعد علامة #) هنا:</div><input id="wk-kin" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #C9A24B"><button type="button" class="wk-btn wk-full" data-act="kentry">دخول</button></div>';
