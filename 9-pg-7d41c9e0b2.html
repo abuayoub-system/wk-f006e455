@@ -503,6 +503,7 @@ body { background: #f4efec; }
   }
 
   /* ---------- start ---------- */
+  window.addEventListener('hashchange', function () { try { location.reload(); } catch (e) { } });
   setupPwa();
   if (!KEY) { render(); return; }
   var cached = null;
