@@ -119,6 +119,7 @@ body { background: #f4efec; }
   var DAYN = ['الأحد', 'الاثنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
   var KEY = '';
   function cleanKey(s) { s = String(s || ''); try { s = decodeURIComponent(s); } catch (e) { } return s.replace(/^[#?]+/, '').replace(/^(k|key)=/, '').replace(/[^A-Za-z0-9_\-]/g, ''); }
+  function extractKey(s) { s = String(s || '').trim(); var m = /[?&#]k=([A-Za-z0-9_\-]+)/.exec(s) || /\/k-([A-Za-z0-9_\-]+)/.exec(s) || /#([A-Za-z0-9_\-]+)\s*$/.exec(s); return m ? m[1] : cleanKey(s); }
   function qKey() { try { var m = /[?&](?:k|key)=([^&#]*)/.exec(location.search || ''); return m ? cleanKey(m[1]) : ''; } catch (e) { return ''; } }
   try {
     var hh = cleanKey(location.hash), qq = qKey();
@@ -429,7 +430,7 @@ body { background: #f4efec; }
     if (lkNeeded()) { lkRender(); return; }
     var h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div>';
     var d = busy ? ' disabled' : '';
-    if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div><div class="wk-card"><div class="wk-sub">أو الصق كود الدخول (الجزء اللي بعد علامة #) هنا:</div><input id="wk-kin" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #C9A24B"><button type="button" class="wk-btn wk-full" data-act="kentry">دخول</button></div>';
+    if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div><div class="wk-card"><div class="wk-sub">أو الصق اللينك كله أو كود الدخول (الجزء اللي بعد علامة #) هنا:</div><input id="wk-kin" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #C9A24B"><button type="button" class="wk-btn wk-full" data-act="kentry">دخول</button></div>';
     if (err) h += '<div class="wk-err">' + esc(err) + '<div class="wk-mt"><button type="button" class="wk-btn" data-act="reload">' + (view ? 'تحديث' : 'حاول تاني') + '</button></div></div>';
     if (KEY && !view && !err) h += '<div class="wk-card"><div class="wk-sub">جاري التحميل... لو النت بطيء استنى شوية، هنحاول تلقائي.</div></div>';
     if (view && stale && busy && !err) h += '<div class="wk-sub">آخر بيانات محفوظة، جاري التحديث...</div>';
@@ -559,7 +560,7 @@ body { background: #f4efec; }
     var el = actOf(ev.target); if (!el) return;
     var a = el.getAttribute('data-act'), gi = function (n) { return el.getAttribute(n); };
     if (el.disabled) return;
-    if (a === 'kentry') { var kv = cleanKey((document.getElementById('wk-kin') || {}).value); if (kv) { try { window.localStorage.setItem('wk-key', kv); } catch (e3) { } location.href = location.pathname + '#' + kv; location.reload(); } return; }
+    if (a === 'kentry') { var kv = extractKey((document.getElementById('wk-kin') || {}).value); if (kv) { try { window.localStorage.setItem('wk-key', kv); } catch (e3) { } location.href = location.pathname + '#' + kv; location.reload(); } return; }
     harvest();
     if (a === 'sum') { W = ''; run('getView', [KEY, ''], function () { sumMode = true; }); window.scrollTo(0, 0); }
     else if (a === 'sumback') { sumMode = false; render(); }
