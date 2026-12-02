@@ -109,7 +109,13 @@ body { background: #f4efec; }
   var NETERR = 'مش قادر يوصل للسيرفر. اتأكد من النت واضغط "حاول تاني".';
   var DAYN = ['الأحد', 'الاثنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
   var KEY = '';
-  try { var hh = (location.hash || '').replace(/^#/, '').replace(/^k=/, ''); if (hh) { window.localStorage.setItem('wk-key', hh); KEY = hh;  } else { KEY = window.localStorage.getItem('wk-key') || ''; } } catch (e1) { KEY = (location.hash || '').replace(/^#/, '').replace(/^k=/, ''); }
+  function cleanKey(s) { s = String(s || ''); try { s = decodeURIComponent(s); } catch (e) { } return s.replace(/^[#?]+/, '').replace(/^(k|key)=/, '').replace(/[^A-Za-z0-9_\-]/g, ''); }
+  function qKey() { try { var m = /[?&](?:k|key)=([^&#]*)/.exec(location.search || ''); return m ? cleanKey(m[1]) : ''; } catch (e) { return ''; } }
+  try {
+    var hh = cleanKey(location.hash), qq = qKey();
+    if (!hh && qq) { hh = qq; try { history.replaceState(null, '', location.pathname + '#' + qq); } catch (e0) { } }
+    if (hh) { try { window.localStorage.setItem('wk-key', hh); } catch (e2) { } KEY = hh; } else { KEY = cleanKey(window.localStorage.getItem('wk-key')); }
+  } catch (e1) { KEY = cleanKey(location.hash) || qKey(); }
   var app = document.getElementById('app');
   var SHOP = null; /* مكان المحل: {lat: 30.0, lng: 31.0}. null = التحقق من المكان متوقف */
   var RADIUS = 150, geoMsg = '';
@@ -301,7 +307,7 @@ body { background: #f4efec; }
   function render() {
     var h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div>';
     var d = busy ? ' disabled' : '';
-    if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div>';
+    if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div><div class="wk-card"><div class="wk-sub">أو الصق كود الدخول (الجزء اللي بعد علامة #) هنا:</div><input id="wk-kin" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #C9A24B"><button type="button" class="wk-btn wk-full" data-act="kentry">دخول</button></div>';
     if (err) h += '<div class="wk-err">' + esc(err) + '<div class="wk-mt"><button type="button" class="wk-btn" data-act="reload">' + (view ? 'تحديث' : 'حاول تاني') + '</button></div></div>';
     if (KEY && !view && !err) h += '<div class="wk-card"><div class="wk-sub">جاري التحميل... لو النت بطيء استنى شوية، هنحاول تلقائي.</div></div>';
     if (view && stale && busy && !err) h += '<div class="wk-sub">آخر بيانات محفوظة، جاري التحديث...</div>';
@@ -431,6 +437,7 @@ body { background: #f4efec; }
     var el = actOf(ev.target); if (!el) return;
     var a = el.getAttribute('data-act'), gi = function (n) { return el.getAttribute(n); };
     if (el.disabled) return;
+    if (a === 'kentry') { var kv = cleanKey((document.getElementById('wk-kin') || {}).value); if (kv) { try { window.localStorage.setItem('wk-key', kv); } catch (e3) { } location.href = location.pathname + '#' + kv; location.reload(); } return; }
     harvest();
     if (a === 'sum') { W = ''; run('getView', [KEY, ''], function () { sumMode = true; }); window.scrollTo(0, 0); }
     else if (a === 'sumback') { sumMode = false; render(); }
