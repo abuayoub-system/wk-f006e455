@@ -102,6 +102,10 @@ body { background: #f4efec; }
 .wk-dots { font-size: 30px; letter-spacing: 10px; color: #C9A24B; min-height: 44px; direction: ltr; }
 .wk-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px auto; max-width: 280px; direction: ltr; }
 .wk-pad button { padding: 16px 0; font-size: 22px; font-weight: 700; border-radius: 14px; border: 1px solid rgba(201,162,75,.5); background: #13305A; color: #fff; font-family: inherit; }
+
+.wk-iab { background: #C9A24B; color: #0B1F3A; font-family: Tahoma, Arial, sans-serif; font-size: 15px; line-height: 1.6; padding: 12px 14px; border-radius: 12px; margin: 0 0 10px; display: flex; gap: 10px; align-items: flex-start; }
+.wk-iab b { display: block; font-size: 16px; }
+.wk-iab button { border: 0; background: #0B1F3A; color: #C9A24B; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 700; font-family: inherit; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -122,6 +126,23 @@ body { background: #f4efec; }
     if (hh) { try { window.localStorage.setItem('wk-key', hh); } catch (e2) { } KEY = hh; } else { KEY = cleanKey(window.localStorage.getItem('wk-key')); }
   } catch (e1) { KEY = cleanKey(location.hash) || qKey(); }
   var app = document.getElementById('app');
+
+  /* ---------- تنبيه المتصفح الداخلي (واتساب / فيسبوك / أي ويب فيو) ---------- */
+  (function () {
+    try {
+      var ua = navigator.userAgent || '', ref = document.referrer || '';
+      var sa = false; try { sa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) { }
+      var ios = /iPhone|iPad|iPod/i.test(ua), android = /Android/i.test(ua);
+      var iab = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|Twitter|WhatsApp/i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua)) || /android-app:\/\/com\.(whatsapp|facebook)/i.test(ref) || /[?&]iab=1/.test(location.search || '');
+      if (!iab || sa) return;
+      try { if (window.sessionStorage.getItem('wk-iab-x')) return; } catch (e) { }
+      var how = ios ? 'اضغط على أيقونة المشاركة (أو النقط ...) وبعدين اختار «فتح في Safari».' : 'اضغط على النقط التلاتة ⋮ فوق وبعدين اختار «فتح في Chrome» (أو «فتح في المتصفح»).';
+      var b = document.createElement('div'); b.className = 'wk-iab'; b.setAttribute('dir', 'rtl');
+      b.innerHTML = '<div style="flex:1"><b>افتح اللينك في المتصفح الأول</b>أنت فاتح الصفحة من جوه واتساب، ومن هنا مش هيظهر تثبيت التطبيق. ' + how + ' بعد كده هتلاقي زرار «تثبيت التطبيق».</div><button type="button" aria-label="إغلاق">إغلاق</button>';
+      b.querySelector('button').addEventListener('click', function () { try { window.sessionStorage.setItem('wk-iab-x', '1'); } catch (e) { } if (b.parentNode) b.parentNode.removeChild(b); });
+      var host = document.getElementById('app'); if (host && host.parentNode) host.parentNode.insertBefore(b, host);
+    } catch (e) { }
+  })();
   var SHOP = null; /* مكان المحل: {lat: 30.0, lng: 31.0}. null = التحقق من المكان متوقف */
   var RADIUS = 150, geoMsg = '';
   var sumMode = false, view = null, W = '', busy = false, err = '', stale = false, fresh = false, edit = null, hist = [], mem = 0;
