@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>سجل حضور معصرة أبو أيوب</title>
+<style>
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: #f4efec; }
+#app { max-width: 540px; margin: 0 auto; padding: 10px; }
+.wk { background: #0B1F3A; color: #fff; border-radius: 16px; padding: 16px 14px 28px; font-family: Tahoma, Arial, sans-serif; text-align: start; }
+.wk-h { margin: 6px 0 2px; font-size: 22px; color: #C9A24B; }
+.wk-h2 { font-size: 17px; margin: 0 0 8px; color: #C9A24B; }
+.wk-sub { color: #b9c4d6; font-size: 14px; margin-bottom: 14px; }
+.wk-card { background: #13305A; border: 1px solid rgba(201,162,75,.35); border-radius: 16px; padding: 14px; margin: 12px 0; }
+.wk-big { width: 100%; border: 0; border-radius: 16px; padding: 20px; font-size: 21px; font-weight: 700; background: #C9A24B; color: #0B1F3A; cursor: pointer; font-family: inherit; }
+.wk-big.on { background: #2e7d4f; color: #fff; }
+.wk-big:disabled, .wk-btn:disabled { opacity: .6; }
+.wk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wk-stat { background: #0B1F3A; border-radius: 12px; padding: 10px; text-align: center; }
+.wk-stat b { display: block; font-size: 20px; color: #C9A24B; }
+.wk-stat span { font-size: 12px; color: #b9c4d6; }
+.wk-mt { margin-top: 10px; }
+.wk-in { width: 100%; box-sizing: border-box; padding: 14px; border-radius: 12px; border: 1px solid #C9A24B; background: #fff; color: #0B1F3A; font-size: 18px; margin: 6px 0; font-family: inherit; }
+.wk-btn { border: 0; border-radius: 12px; padding: 14px 16px; font-size: 17px; font-weight: 700; background: #C9A24B; color: #0B1F3A; cursor: pointer; font-family: inherit; }
+.wk-full { width: 100%; }
+.wk-ghost { background: transparent; color: #C9A24B; border: 1px solid #C9A24B; }
+.wk-row { display: flex; gap: 10px; align-items: center; padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 15px; }
+.wk-row.p { background: rgba(251,245,227,.08); }
+.wk-d { width: 70px; color: #C9A24B; }
+.wk-m { flex: 1; }
+.wk-err { background: #7a1f1f; padding: 10px; border-radius: 10px; margin: 10px 0; }
+.wk-ok { color: #8be0a8; }
+.wk-w { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.wk-actions { display: flex; gap: 6px; align-items: center; }
+.wk-small { font-size: 13px; color: #b9c4d6; }
+.wk-lab { display: flex; gap: 8px; align-items: center; }
+.wk-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wk-mode { border: 2px solid #C9A24B; background: transparent; color: #fff; border-radius: 14px; padding: 16px 8px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.wk-mode.on { background: #C9A24B; color: #0B1F3A; }
+.wk-mode:disabled { opacity: .6; }
+.wk-hrs { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+.wk-hrs .wk-in { margin: 0; flex: 1; min-width: 0; }
+.wk-status { text-align: center; font-size: 16px; margin: 10px 0 0; color: #8be0a8; min-height: 22px; }
+.wk-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.wk-tbl th { color: #C9A24B; font-weight: 700; text-align: start; padding: 6px 4px; border-bottom: 1px solid rgba(201,162,75,.5); font-size: 13px; }
+.wk-tbl td { padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+.wk-tbl tr.t td { background: rgba(201,162,75,.15); }
+.wk-tbl tr.ed { cursor: pointer; }
+.wk-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.wk-tag.f { background: #2e7d4f; color: #fff; }
+.wk-tag.h { background: #C9A24B; color: #0B1F3A; }
+.wk-tag.x { background: #3a4d6b; color: #b9c4d6; }
+.wk-tag.o { background: #5b7fc0; color: #fff; }
+.wk-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+.wk-cell { border-radius: 8px; padding: 6px 0; text-align: center; font-size: 12px; background: #0B1F3A; color: #b9c4d6; min-height: 42px; }
+.wk-cell b { display: block; font-size: 14px; color: #fff; }
+.wk-cell.f { background: #2e7d4f; } .wk-cell.f span { color: #fff; }
+.wk-cell.h { background: #C9A24B; } .wk-cell.h b, .wk-cell.h span { color: #0B1F3A; }
+.wk-cell.o { background: #5b7fc0; } .wk-cell.o span { color: #fff; }
+.wk-cell.t { outline: 2px solid #fff; }
+.wk-namebox { display: flex; gap: 8px; align-items: center; }
+.wk-namebox .wk-in { margin: 0; flex: 1; min-width: 0; }
+.wk-calc { display: flex; flex-direction: column; gap: 6px; }
+.wk-cd { width: 100%; box-sizing: border-box; padding: 14px; border-radius: 12px; border: 1px solid #C9A24B; background: #0B1F3A; color: #fff; font-size: 26px; text-align: right; font-family: inherit; }
+.wk-cr { min-height: 22px; text-align: right; color: #C9A24B; font-size: 16px; }
+.wk-cr.bad { color: #ff9c9c; }
+.wk-krow { display: flex; gap: 6px; }
+.wk-k { flex: 1; border: 0; border-radius: 12px; padding: 14px 0; font-size: 18px; font-weight: 700; background: #1d3f73; color: #fff; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+.wk-k.num { background: #0B1F3A; border: 1px solid rgba(201,162,75,.4); }
+.wk-k.op { background: #C9A24B; color: #0B1F3A; }
+.wk-k.eq { background: #2e7d4f; }
+.wk-k:active { filter: brightness(1.25); }
+.wk-hist { font-size: 13px; color: #b9c4d6; text-align: right; margin-top: 4px; }
+.wk-chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+.wk-brand { text-align: center; font-size: 20px; font-weight: 700; color: #0B1F3A; background: linear-gradient(90deg, #C9A24B, #e3c47a, #C9A24B); border-radius: 12px; padding: 12px 8px; margin-bottom: 12px; }
+.wk-foot { text-align: center; direction: ltr; color: #C9A24B; opacity: .8; font-size: 12px; letter-spacing: .6px; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(201,162,75,.3); }
+.wk-sal { text-align: center; border: 2px solid #C9A24B; background: linear-gradient(180deg, #17386a, #13305A); }
+.wk-sal-l { color: #C9A24B; font-size: 16px; font-weight: 700; }
+.wk-sal-v { font-size: 40px; font-weight: 800; color: #fff; margin: 4px 0; }
+.wk-sal-v small { font-size: 16px; color: #b9c4d6; font-weight: 400; }
+.wk-sal-v.neg { color: #ff9c9c; }
+
+.wk-welcome { background: linear-gradient(135deg, #14305a, #0B1F3A); border: 1px solid #C9A24B; border-radius: 14px; padding: 14px 12px; margin-bottom: 12px; text-align: center; }
+.wk-welcome b { display: block; color: #e3c47a; font-size: 20px; margin-bottom: 4px; }
+.wk-welcome span { color: #dfe6f1; font-size: 14px; }
+.wk-play { display: inline-block; margin-top: 10px; background: linear-gradient(90deg, #C9A24B, #e3c47a); color: #0B1F3A; border: 0; border-radius: 20px; padding: 8px 18px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.wk-welcome span { display: block; }
+.wk-playerr { color: #ffb4a8; font-size: 13px; margin-top: 8px; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbzREn7Y1I1tZXjocFWCVOdlXlEJBjdI1qtIqdeJw7FLWAdnwDc28HiSsRmrNFx0FvfJpw/exec";
+  var AUDIO = {"g": {"m4a": "1-5f732d3868.m4a", "mp3": "2-24592b2007.mp3"}, "p1": {"m4a": "3-f6cad52ac5.m4a", "mp3": "4-f3534e2d11.mp3"}, "p2": {"m4a": "5-5dbad3745b.m4a", "mp3": "6-d81c21e276.mp3"}, "p3": {"m4a": "7-c17a1c5fab.m4a", "mp3": "8-49bf59f3b6.mp3"}};
+  var PERSONAL = {"إسلام ابو خشيم": "p1", "عمرو الوحش": "p2", "بذره حماده": "p3"};
+  var NETERR = 'مش قادر يوصل للسيرفر. اتأكد من النت واضغط "حاول تاني".';
+  var DAYN = ['الأحد', 'الاثنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var KEY = '';
+  try { var hh = (location.hash || '').replace(/^#/, '').replace(/^k=/, ''); if (hh) { window.localStorage.setItem('wk-key', hh); KEY = hh; try { history.replaceState(null, '', location.pathname); } catch (e0) { } } else { KEY = window.localStorage.getItem('wk-key') || ''; } } catch (e1) { KEY = (location.hash || '').replace(/^#/, '').replace(/^k=/, ''); }
+  var app = document.getElementById('app');
+  var view = null, W = '', busy = false, err = '', stale = false, fresh = false, edit = null, hist = [], mem = 0;
+  var S = { nm: '', hrs: '', amt: '', note: '', mo: '', hp: '', all: false, eh: '', ea: '', en: '', rt: '' };
+  var C = { ex: '', res: '', bad: false };
+  var AUD = { el: null, key: '', auto: false, playing: false, err: '', listening: false };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(n) { n = Number(n) || 0; var s = (Math.round(n * 100) / 100).toString(); var p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
+  function dname(d) { return DAYN[new Date(d + 'T12:00:00Z').getUTCDay()]; }
+  function dlabel(d) { var p = d.split('-'); return p[2] + '/' + p[1]; }
+  function clean(x) { return (x || '').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  function kind(r, hpd, today) {
+    if (r.h <= 0) return r.d < today ? ['x', 'غياب'] : ['x', '-'];
+    if (r.h === hpd) return ['f', 'حضور كامل'];
+    if (r.h * 2 === hpd) return ['h', 'نص يوم'];
+    return ['o', fmt(r.h) + ' ساعة'];
+  }
+
+  /* ---------- network ---------- */
+  function call(fn, args, limits, cb) {
+    var n = 0;
+    function once() {
+      var idx = n; n++;
+      var x = new XMLHttpRequest(), done = false;
+      var url = API + '?api=1&fn=' + fn + '&args=' + encodeURIComponent(JSON.stringify(args)) + '&_=' + new Date().getTime();
+      var t = setTimeout(function () { if (done) return; done = true; try { x.abort(); } catch (e) { } fail(); }, limits[idx]);
+      function fail() { if (n < limits.length) { once(); } else { cb('net'); } }
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4 || done) return;
+        done = true; clearTimeout(t);
+        if (x.status !== 200) { fail(); return; }
+        var b; try { b = JSON.parse(x.responseText); } catch (e) { fail(); return; }
+        if (!b.ok) { cb(b.error || 'حصلت مشكلة', null, true); return; }
+        cb(null, b.data);
+      };
+      try { x.open('GET', url, true); x.send(); } catch (e2) { done = true; clearTimeout(t); fail(); }
+    }
+    once();
+  }
+  function cacheKey() { return 'wk-cache-' + KEY; }
+  function run(fn, args, after) {
+    harvest(); busy = true; err = ''; render();
+    var read = fn === 'getView';
+    call(fn, args, read ? [12000, 20000, 30000] : [40000], function (e, data, server) {
+      busy = false;
+      if (e) {
+        err = (e === 'net') ? (read ? NETERR : 'العملية ماتأكدتش بسبب النت. اضغط "تحديث" وشوف الحالة قبل ما تعيدها.') : e;
+        render(); return;
+      }
+      view = data; stale = false; fresh = true;
+      if (!(data && data.admin)) { try { window.localStorage.setItem(cacheKey(), JSON.stringify(data)); } catch (e3) { } }
+      if (data.worker) { S.nm = data.worker.name || ''; S.rt = data.worker.rate ? String(data.worker.rate) : ''; S.mo = data.worker.monthly ? String(data.worker.monthly) : ''; S.hp = String(data.worker.hpd); }
+      if (after) after();
+      render();
+      if (!(data && data.admin) && data.worker) startAudio(data.worker.name);
+    });
+  }
+  function reload() { run('getView', [KEY, W]); }
+
+  /* ---------- audio ---------- */
+  function canM4a() { var a = document.createElement('audio'); return !!(a.canPlayType && a.canPlayType('audio/mp4')); }
+  function setPlaying(v) { AUD.playing = v; var b = document.getElementById('playbtn'); if (b) b.innerHTML = v ? '■ إيقاف' : '▶ سمع الترحيب'; }
+  function setAErr(m) { AUD.err = m; var b = document.getElementById('playerr'); if (b) b.innerHTML = m ? 'الصوت مش شغال على موبايلك. تأكد إن الصوت مفتوح وجرب تاني.' : ''; }
+  function audioFile(ext) { var f = AUDIO[AUD.key]; return f ? f[ext] : ''; }
+  function webAudio() {
+    try {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) { setAErr('x'); return; }
+      var ctx = new Ctor(), x = new XMLHttpRequest();
+      x.open('GET', audioFile('mp3'), true); x.responseType = 'arraybuffer';
+      x.onload = function () {
+        try {
+          ctx.decodeAudioData(x.response, function (b) { var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); setAErr(''); }, function () { setAErr('x'); });
+        } catch (e) { setAErr('x'); }
+      };
+      x.onerror = function () { setAErr('x'); };
+      x.send();
+    } catch (e2) { setAErr('x'); }
+  }
+  function tryPlay(loud) {
+    var el = AUD.el; if (!el) return;
+    try { var p = el.play(); if (p && p.catch) p.catch(function () { if (loud) webAudio(); }); } catch (e) { if (loud) webAudio(); }
+  }
+  function onGesture(ev) {
+    var t = ev && ev.target, n = t;
+    while (n && n !== document) { if (n.className && String(n.className).indexOf('wk-play') > -1) return; n = n.parentNode; }
+    if (AUD.el && AUD.el.paused && !AUD.el.ended && !AUD.auto) tryPlay(false);
+  }
+  function stopListen() {
+    document.removeEventListener('click', onGesture, true);
+    document.removeEventListener('touchend', onGesture, true);
+    document.removeEventListener('keydown', onGesture, true);
+    AUD.listening = false;
+  }
+  function startAudio(name) {
+    var p = PERSONAL[clean(name)], key = p || 'g';
+    if (AUD.el && AUD.key === key) return;
+    if (AUD.el) { try { AUD.el.pause(); } catch (e) { } stopListen(); }
+    AUD.key = key; AUD.auto = false;
+    var el = document.createElement('audio');
+    el.preload = 'auto'; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
+    el.src = audioFile(canM4a() ? 'm4a' : 'mp3');
+    el.addEventListener('playing', function () { AUD.auto = true; setPlaying(true); setAErr(''); stopListen(); });
+    el.addEventListener('ended', function () { setPlaying(false); });
+    el.addEventListener('pause', function () { setPlaying(false); });
+    el.addEventListener('error', function () { webAudio(); });
+    AUD.el = el;
+    document.addEventListener('click', onGesture, true);
+    document.addEventListener('touchend', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+    AUD.listening = true;
+    tryPlay(false);
+  }
+  function togglePlay() {
+    var el = AUD.el; if (!el) return;
+    if (!el.paused) { el.pause(); try { el.currentTime = 0; } catch (e) { } return; }
+    setAErr(''); tryPlay(true);
+  }
+
+  /* ---------- calculator ---------- */
+  function evaluate(src) {
+    var s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/\s+/g, '');
+    var p = 0;
+    function peek() { return s.charAt(p); }
+    function fail() { throw new Error('x'); }
+    function expr() { var v = term(); while (peek() === '+' || peek() === '-') { var o = s.charAt(p++); var r = term(); v = o === '+' ? v + r : v - r; } return v; }
+    function term() { var v = unary(); while (peek() === '*' || peek() === '/') { var o = s.charAt(p++); var r = unary(); if (o === '/' && r === 0) fail(); v = o === '*' ? v * r : v / r; } return v; }
+    function unary() { if (peek() === '-') { p++; return -unary(); } if (peek() === '+') { p++; return unary(); } return power(); }
+    function power() { var b = post(); if (peek() === '^') { p++; return Math.pow(b, unary()); } return b; }
+    function post() { var v = primary(); while (peek() === '%') { p++; v = v / 100; } return v; }
+    function primary() {
+      if (s.substr(p, 5) === 'sqrt(') { p += 5; var v = expr(); if (peek() !== ')') fail(); p++; if (v < 0) fail(); return Math.sqrt(v); }
+      if (peek() === '(') { p++; var w = expr(); if (peek() !== ')') fail(); p++; return w; }
+      var m = /^\d*\.?\d+(?:e[+-]?\d+)?|^\d+\.?/i.exec(s.slice(p));
+      if (!m) fail();
+      p += m[0].length; return parseFloat(m[0]);
+    }
+    if (!s) fail();
+    var val = expr();
+    if (p !== s.length || !isFinite(val)) fail();
+    return val;
+  }
+  function fmtNum(v) { return String(+v.toFixed(10)); }
+  var KEYS = [['MC', 'MR', 'M+', 'M-', '⌫'], ['√', 'x²', '1/x', '^', '%'], ['C', '(', ')', '±', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+'], ['0', '.', '=']];
+  function calcTry() { try { var v = evaluate(C.ex); C.bad = false; return v; } catch (e) { C.bad = true; return null; } }
+  function calcPress(k) {
+    C.bad = false;
+    if (k === 'C') { C.ex = ''; C.res = ''; }
+    else if (k === '⌫') { C.ex = C.ex.slice(0, -1); }
+    else if (k === '=') { var v = calcTry(); if (v !== null) { var r = fmtNum(v); hist = [C.ex + ' = ' + r].concat(hist).slice(0, 5); C.res = r; C.ex = r; } }
+    else if (k === 'MC') { mem = 0; }
+    else if (k === 'MR') { C.ex += fmtNum(mem); }
+    else if (k === 'M+' || k === 'M-') { var v2 = calcTry(); if (v2 !== null) mem = k === 'M+' ? mem + v2 : mem - v2; }
+    else if (k === '±') { C.ex = C.ex ? (C.ex.indexOf('-(') === 0 && C.ex.slice(-1) === ')' ? C.ex.slice(2, -1) : '-(' + C.ex + ')') : '-'; }
+    else if (k === 'x²') { C.ex += '^2'; }
+    else if (k === '1/x') { C.ex = C.ex ? '1/(' + C.ex + ')' : '1/('; }
+    else if (k === '√') { C.ex += '√('; }
+    else { C.ex += k; }
+    calcRender();
+  }
+  function calcLive() { try { return C.ex ? fmtNum(evaluate(C.ex)) : ''; } catch (e) { return ''; } }
+  function calcHtml() {
+    var live = calcLive(), h = '<h2 class="wk-h2">الآلة الحاسبة</h2><div class="wk-calc" dir="ltr">';
+    h += '<input class="wk-cd" id="cd" value="' + esc(C.ex) + '" inputmode="none" placeholder="0" aria-label="الحاسبة">';
+    h += '<div class="wk-cr' + (C.bad ? ' bad' : '') + '">' + (C.bad ? 'عملية غير صحيحة' : (live && live !== C.ex ? '= ' + esc(live) : '&nbsp;')) + (mem !== 0 ? '&nbsp;&nbsp;M=' + esc(fmtNum(mem)) : '') + '</div>';
+    for (var i = 0; i < KEYS.length; i++) {
+      h += '<div class="wk-krow">';
+      for (var j = 0; j < KEYS[i].length; j++) {
+        var k = KEYS[i][j], c = 'wk-k' + (/[0-9.]/.test(k) ? ' num' : '') + (k === '=' ? ' eq' : '') + ((k === '÷' || k === '×' || k === '−' || k === '+') ? ' op' : '');
+        h += '<button type="button" class="' + c + '"' + ((k === '0' || k === '=') ? ' style="flex-grow:1.5"' : '') + ' data-act="calc" data-k="' + esc(k) + '">' + esc(k) + '</button>';
+      }
+      h += '</div>';
+    }
+    if (hist.length) { h += '<div class="wk-hist">'; for (var q = 0; q < hist.length; q++) h += '<div>' + esc(hist[q]) + '</div>'; h += '</div>'; }
+    return h + '</div>';
+  }
+  function calcRender() { var b = document.getElementById('calcbox'); if (b) b.innerHTML = calcHtml(); }
+
+  /* ---------- render ---------- */
+  function g(id) { return document.getElementById(id); }
+  function harvest() {
+    var m = { nm: 'nm', hrs: 'hrs', amt: 'amt', note: 'note', mo: 'mo', hp: 'hp', eh: 'eh', ea: 'ea', en: 'en' }, k, el;
+    for (k in m) { el = g(m[k]); if (el) S[k] = el.value; }
+    el = g('all'); if (el) S.all = el.checked;
+  }
+  function render() {
+    var h = '<div class="wk"><div class="wk-brand">سجل حضور معصرة أبو أيوب</div>';
+    var d = busy ? ' disabled' : '';
+    if (!KEY) h += '<div class="wk-err">الرابط ناقص. اطلب اللينك الصحيح من المسؤول.</div>';
+    if (err) h += '<div class="wk-err">' + esc(err) + '<div class="wk-mt"><button type="button" class="wk-btn" data-act="reload">' + (view ? 'تحديث' : 'حاول تاني') + '</button></div></div>';
+    if (KEY && !view && !err) h += '<div class="wk-card"><div class="wk-sub">جاري التحميل... لو النت بطيء استنى شوية، هنحاول تلقائي.</div></div>';
+    if (view && stale && busy && !err) h += '<div class="wk-sub">آخر بيانات محفوظة، جاري التحديث...</div>';
+    if (view && stale && !busy && !err) h += '<div class="wk-sub">البيانات دي قديمة. <button type="button" class="wk-btn wk-ghost" data-act="reload">تحديث</button></div>';
+    var admin = !!(view && view.admin), i;
+    if (view && view.list) {
+      var td = 0, tw = 0;
+      for (i = 0; i < view.list.length; i++) { td += view.list[i].due; tw += view.list[i].withdrawn; }
+      h += '<h1 class="wk-h">لوحة المسؤول</h1><div class="wk-sub">كل الموظفين في مكان واحد</div>';
+      h += '<div class="wk-card"><div class="wk-grid"><div class="wk-stat"><b>' + fmt(td) + '</b><span>إجمالي المستحق</span></div><div class="wk-stat"><b>' + fmt(tw) + '</b><span>إجمالي السحوبات</span></div></div></div>';
+      h += '<div class="wk-card">';
+      for (i = 0; i < view.list.length; i++) {
+        var x = view.list[i];
+        h += '<div class="wk-w"><div><b>موظف ' + x.n + (x.name ? ' - ' + esc(x.name) : '') + '</b><div class="wk-small">' + fmt(x.days) + ' يوم (' + fmt(x.hours) + ' ساعة) | سحب ' + fmt(x.withdrawn) + ' | صافي ' + fmt(x.net) + '</div><div class="wk-small">' + (x.monthly > 0 ? 'مرتب ' + fmt(x.monthly) + ' | متبقي من المرتب ' + fmt(x.monthly - x.withdrawn) : 'المرتب الشهري غير محدد') + '</div></div><div class="wk-actions"><button type="button" class="wk-btn" data-act="open" data-n="' + x.n + '">فتح</button></div></div>';
+      }
+      h += '</div><div class="wk-card" id="calcbox"></div>';
+    }
+    var w = view && view.worker;
+    if (w) {
+      var hpd = w.hpd || 8, t = null;
+      for (i = 0; i < w.rows.length; i++) if (w.rows[i].today) t = w.rows[i];
+      if (admin) h += '<button type="button" class="wk-btn wk-ghost" data-act="back">رجوع للقائمة</button>';
+      else {
+        h += '<div class="wk-welcome"><b>' + (w.name ? 'أهلاً يا ' + esc(w.name) : 'أهلاً بيك') + '</b><span>يوم موفق في معصرة أبو أيوب</span><button type="button" class="wk-play" id="playbtn" data-act="play">' + (AUD.playing ? '■ إيقاف' : '▶ سمع الترحيب') + '</button><div class="wk-playerr" id="playerr">' + (AUD.err ? 'الصوت مش شغال على موبايلك. تأكد إن الصوت مفتوح وجرب تاني.' : '') + '</div></div>';
+      }
+      h += '<h1 class="wk-h">' + esc(w.name || 'موظف ' + w.n) + '</h1><div class="wk-sub">موظف رقم ' + w.n + ' | النهارده ' + dname(w.today) + ' ' + dlabel(w.today) + '</div>';
+      h += '<div class="wk-card wk-sal">';
+      if (w.monthly > 0) {
+        var rem = w.monthly - w.withdrawn;
+        h += '<div class="wk-sal-l">المتبقي من المرتب</div><div class="wk-sal-v' + (rem < 0 ? ' neg' : '') + '">' + fmt(rem) + ' <small>جنيه</small></div><div class="wk-grid wk-mt"><div class="wk-stat"><b>' + fmt(w.monthly) + '</b><span>المرتب الشهري</span></div><div class="wk-stat"><b>' + fmt(w.withdrawn) + '</b><span>إجمالي السحوبات</span></div></div>';
+      } else h += '<div class="wk-sal-l">المرتب الشهري لسه متحددش. كلم المسؤول.</div>';
+      h += '</div>';
+      h += '<div class="wk-card"><h2 class="wk-h2">اسم الموظف</h2><div class="wk-namebox"><input class="wk-in" id="nm" placeholder="اكتب الاسم" value="' + esc(S.nm) + '"><button type="button" class="wk-btn"' + d + ' data-act="savename">حفظ</button></div></div>';
+      if (t) {
+        h += '<div class="wk-card"><h2 class="wk-h2">حضور النهارده</h2><div class="wk-modes"><button type="button"' + d + ' class="wk-mode' + (t.h === hpd ? ' on' : '') + '" data-act="hours" data-i="' + t.i + '" data-h="' + hpd + '">حضور كامل<br><span class="wk-small">' + fmt(hpd) + ' ساعة</span></button><button type="button"' + d + ' class="wk-mode' + (t.h * 2 === hpd ? ' on' : '') + '" data-act="hours" data-i="' + t.i + '" data-h="' + (hpd / 2) + '">نص يوم<br><span class="wk-small">' + fmt(hpd / 2) + ' ساعة</span></button></div>';
+        h += '<div class="wk-hrs"><input class="wk-in" id="hrs" type="number" inputmode="decimal" placeholder="أو اكتب عدد الساعات" value="' + esc(S.hrs) + '"><button type="button" class="wk-btn"' + d + ' data-act="custom" data-i="' + t.i + '">سجّل</button></div>';
+        h += '<button type="button" class="wk-btn wk-ghost wk-full wk-mt"' + d + ' data-act="hours" data-i="' + t.i + '" data-h="0">غياب / إلغاء</button><div class="wk-status">' + (t.h > 0 ? '✓ مسجل النهارده: ' + kind(t, hpd, w.today)[1] + ' (' + fmt(t.pay) + ' جنيه)' : '') + '</div></div>';
+        h += '<div class="wk-card"><h2 class="wk-h2">سحب فلوس</h2><input class="wk-in" id="amt" type="number" inputmode="decimal" placeholder="المبلغ بالجنيه" value="' + esc(S.amt) + '"><input class="wk-in" id="note" type="text" placeholder="بيان (اختياري)" value="' + esc(S.note) + '"><button type="button" class="wk-btn wk-full"' + d + ' data-act="withdraw" data-i="' + t.i + '">سجّل السحب</button></div>';
+      } else h += '<div class="wk-card">النهارده خارج فترة الكشف. كلم المسؤول.</div>';
+      h += '<div class="wk-card"><div class="wk-grid">' +
+        '<div class="wk-stat"><b>' + fmt(w.days) + '</b><span>أيام الحضور</span></div><div class="wk-stat"><b>' + fmt(w.hours) + '</b><span>إجمالي الساعات</span></div>' +
+        '<div class="wk-stat"><b>' + (w.monthly ? fmt(w.monthly) : '-') + '</b><span>المرتب الشهري</span></div><div class="wk-stat"><b>' + fmt(w.rate) + '</b><span>اليومية (' + fmt(hpd) + ' ساعة)</span></div>' +
+        '<div class="wk-stat"><b>' + fmt(w.due) + '</b><span>المستحق</span></div><div class="wk-stat"><b>' + fmt(w.withdrawn) + '</b><span>السحوبات</span></div>' +
+        '<div class="wk-stat"><b>' + fmt(w.net) + '</b><span>المستحق بعد السحب</span></div></div></div>';
+      if (admin) {
+        var mv = parseFloat(S.mo), hv = parseFloat(S.hp) || hpd;
+        h += '<div class="wk-card"><h2 class="wk-h2">بيانات الموظف</h2><div class="wk-small">المرتب الشهري (جنيه)</div><input class="wk-in" id="mo" type="number" inputmode="decimal" placeholder="اكتب المرتب الشهري" value="' + esc(S.mo) + '">';
+        h += '<div class="wk-small">اليومية = المرتب الشهري ÷ 30 = <b>' + (mv > 0 ? fmt(Math.round(mv / 30 * 100) / 100) : '-') + '</b> جنيه. الأجر = اليومية × الساعات ÷ ' + fmt(hv) + '</div>';
+        h += '<div class="wk-small wk-mt">عدد ساعات اليوم الكامل</div><input class="wk-in" id="hp" type="number" inputmode="decimal" placeholder="عدد ساعات اليوم الكامل" value="' + esc(S.hp) + '">';
+        h += '<label class="wk-chk"><input type="checkbox" id="all"' + (S.all ? ' checked' : '') + '> طبّق عدد الساعات ده على كل الموظفين</label><button type="button" class="wk-btn wk-full"' + d + ' data-act="saveinfo">حفظ</button></div>';
+      }
+      h += '<div class="wk-card"><h2 class="wk-h2">جدول الشهر (31 يوم)</h2><div class="wk-cal">';
+      for (i = 0; i < w.rows.length; i++) { var r = w.rows[i], k = kind(r, hpd, w.today); h += '<div class="wk-cell ' + k[0] + (r.today ? ' t' : '') + '"><b>' + r.d.slice(8) + '</b><span>' + (r.h > 0 ? (k[0] === 'f' ? '✓' : k[0] === 'h' ? '½' : fmt(r.h) + 'س') : '·') + '</span></div>'; }
+      h += '</div><div class="wk-small wk-mt">✓ كامل | ½ نص يوم | رقم+س = ساعات | الأخضر كامل والذهبي نص يوم</div></div>';
+      h += '<div class="wk-card"><h2 class="wk-h2">كشف الحضور والسحوبات' + (admin ? ' (اضغط على يوم للتعديل)' : '') + '</h2><table class="wk-tbl"><thead><tr><th>اليوم</th><th>الحضور</th><th>الأجر</th><th>سحب / بيان</th></tr></thead><tbody>';
+      for (i = 0; i < w.rows.length; i++) {
+        var q = w.rows[i], kk = kind(q, hpd, w.today);
+        h += '<tr class="' + (q.today ? 't ' : '') + (admin ? 'ed' : '') + '"' + (admin ? ' data-act="editday" data-i="' + q.i + '" data-h="' + q.h + '" data-w="' + q.w + '" data-n="' + esc(q.n) + '"' : '') + '><td>' + dname(q.d) + '<br><span class="wk-small">' + dlabel(q.d) + '</span></td><td><span class="wk-tag ' + kk[0] + '">' + kk[1] + '</span></td><td>' + (q.pay ? fmt(q.pay) : '-') + '</td><td>' + (q.n ? '<span>' + esc(q.n) + '</span>' : q.w ? fmt(q.w) : '') + '</td></tr>';
+        if (admin && edit === q.i) {
+          h += '<tr><td colspan="4"><div class="wk-modes"><button type="button" class="wk-mode" data-act="setEh" data-h="' + hpd + '">كامل</button><button type="button" class="wk-mode" data-act="setEh" data-h="' + (hpd / 2) + '">نص يوم</button></div>';
+          h += '<input class="wk-in" id="eh" type="number" inputmode="decimal" placeholder="عدد الساعات (فاضي = غياب)" value="' + esc(S.eh) + '"><input class="wk-in" id="ea" type="number" inputmode="decimal" placeholder="إجمالي السحب" value="' + esc(S.ea) + '"><input class="wk-in" id="en" placeholder="بيان" value="' + esc(S.en) + '"><button type="button" class="wk-btn wk-full"' + d + ' data-act="saveday" data-i="' + q.i + '">حفظ اليوم</button></td></tr>';
+        }
+      }
+      h += '</tbody></table></div><div class="wk-card" id="calcbox"></div>';
+    }
+    h += '<div class="wk-foot">Designed &amp; Developed by Abdullah Ayoub</div></div>';
+    app.innerHTML = h;
+    calcRender();
+  }
+
+  /* ---------- events ---------- */
+  function actOf(el) { while (el && el !== app) { if (el.getAttribute && el.getAttribute('data-act')) return el; el = el.parentNode; } return null; }
+  app.addEventListener('click', function (ev) {
+    var el = actOf(ev.target); if (!el) return;
+    var a = el.getAttribute('data-act'), gi = function (n) { return el.getAttribute(n); };
+    if (el.disabled) return;
+    harvest();
+    if (a === 'calc') calcPress(gi('data-k'));
+    else if (a === 'reload') reload();
+    else if (a === 'play') togglePlay();
+    else if (a === 'open') { W = gi('data-n'); edit = null; reload(); }
+    else if (a === 'back') { W = ''; edit = null; reload(); }
+    else if (a === 'hours') run('setHours', [KEY, W, +gi('data-i'), parseFloat(gi('data-h'))]);
+    else if (a === 'custom') {
+      var v = parseFloat(S.hrs);
+      if (isNaN(v) || v < 0 || v > 24) { err = 'اكتب ساعات من 0 لـ 24'; render(); return; }
+      run('setHours', [KEY, W, +gi('data-i'), v], function () { S.hrs = ''; });
+    }
+    else if (a === 'savename') run(view && view.admin ? 'adminSetInfo' : 'setName', view && view.admin ? [KEY, W, S.nm, S.rt, S.hp, false, S.mo] : [KEY, W, S.nm]);
+    else if (a === 'saveinfo') run('adminSetInfo', [KEY, W, S.nm, S.rt, S.hp, S.all, S.mo]);
+    else if (a === 'withdraw') {
+      if (!(parseFloat(S.amt) > 0)) { err = 'اكتب مبلغ صحيح'; render(); return; }
+      run('addWithdrawal', [KEY, W, +gi('data-i'), S.amt, S.note], function () { S.amt = ''; S.note = ''; });
+    }
+    else if (a === 'editday') {
+      var i = +gi('data-i');
+      if (edit === i) edit = null; else { edit = i; var hh2 = +gi('data-h'), ww = +gi('data-w'); S.eh = hh2 ? String(hh2) : ''; S.ea = ww ? String(ww) : ''; S.en = gi('data-n') || ''; }
+      render();
+    }
+    else if (a === 'setEh') { S.eh = gi('data-h'); render(); }
+    else if (a === 'saveday') { var di = +gi('data-i'); edit = null; run('adminEditDay', [KEY, W, di, S.eh === '' ? 0 : parseFloat(S.eh), S.ea, S.en]); }
+  });
+  app.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t && t.id === 'cd') { C.ex = t.value; C.bad = false; }
+  });
+  app.addEventListener('keydown', function (ev) {
+    var t = ev.target;
+    if (t && t.id === 'cd' && (ev.key === 'Enter' || ev.keyCode === 13)) calcPress('=');
+  });
+
+  /* ---------- start ---------- */
+  if (!KEY) { render(); return; }
+  var cached = null;
+  try { var tx = window.localStorage.getItem(cacheKey()); cached = tx ? JSON.parse(tx) : null; } catch (e5) { cached = null; }
+  if (cached) { view = cached; stale = true; if (cached.worker) { S.nm = cached.worker.name || ''; S.mo = cached.worker.monthly ? String(cached.worker.monthly) : ''; S.hp = String(cached.worker.hpd); } }
+  reload();
+})();
+</script>
+</body>
+</html>
