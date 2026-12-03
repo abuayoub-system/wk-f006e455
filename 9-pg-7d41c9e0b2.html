@@ -160,7 +160,7 @@ body { background: #f4efec; }
   function dlabel(d) { var p = d.split('-'); return p[2] + '/' + p[1]; }
   function clean(x) { return (x || '').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
   function kind(r, hpd, today) {
-    if (r.h <= 0) return r.d < today ? ['x', 'غياب'] : ['x', '-'];
+    if (r.h <= 0) return r.d < today ? ['x', 'لم يسجل'] : ['x', '-'];
     if (r.h === hpd) return ['f', 'حضور كامل'];
     if (r.h * 2 === hpd) return ['h', 'نص يوم'];
     return ['o', fmt(r.h) + ' ساعة'];
@@ -495,7 +495,7 @@ body { background: #f4efec; }
       if (t) {
         h += '<div class="wk-card"><h2 class="wk-h2">حضور النهارده</h2><div class="wk-modes"><button type="button"' + d + ' class="wk-mode' + (t.h === hpd ? ' on' : '') + '" data-act="hours" data-i="' + t.i + '" data-h="' + hpd + '">حضور كامل<br><span class="wk-small">' + fmt(hpd) + ' ساعة</span></button><button type="button"' + d + ' class="wk-mode' + (t.h * 2 === hpd ? ' on' : '') + '" data-act="hours" data-i="' + t.i + '" data-h="' + (hpd / 2) + '">نص يوم<br><span class="wk-small">' + fmt(hpd / 2) + ' ساعة</span></button></div>';
         h += '<div class="wk-hrs"><input class="wk-in" id="hrs" type="number" inputmode="decimal" placeholder="أو اكتب عدد الساعات" value="' + esc(S.hrs) + '"><button type="button" class="wk-btn"' + d + ' data-act="custom" data-i="' + t.i + '">سجّل</button></div>';
-        h += '<button type="button" class="wk-btn wk-ghost wk-full wk-mt"' + d + ' data-act="hours" data-i="' + t.i + '" data-h="0">غياب / إلغاء</button><div class="wk-status"' + (geoMsg ? ' style="color:#ffb4a8"' : '') + '>' + (geoMsg ? esc(geoMsg) : (t.h > 0 ? '✓ مسجل النهارده: ' + kind(t, hpd, w.today)[1] + ' (' + fmt(t.pay) + ' جنيه)' : '')) + '</div></div>';
+        h += '<button type="button" class="wk-btn wk-ghost wk-full wk-mt"' + d + ' data-act="hours" data-i="' + t.i + '" data-h="0">مسح تسجيل اليوم</button><div class="wk-status"' + (geoMsg ? ' style="color:#ffb4a8"' : '') + '>' + (geoMsg ? esc(geoMsg) : (t.h > 0 ? '✓ مسجل النهارده: ' + kind(t, hpd, w.today)[1] + ' (' + fmt(t.pay) + ' جنيه)' : '')) + '</div></div>';
         h += '<div class="wk-card"><h2 class="wk-h2">سحب فلوس</h2><input class="wk-in" id="amt" type="number" inputmode="decimal" placeholder="المبلغ بالجنيه" value="' + esc(S.amt) + '"><input class="wk-in" id="note" type="text" placeholder="بيان (اختياري)" value="' + esc(S.note) + '"><button type="button" class="wk-btn wk-full"' + d + ' data-act="withdraw" data-i="' + t.i + '">سجّل السحب</button></div>';
       } else h += '<div class="wk-card">النهارده خارج فترة الكشف. كلم المسؤول.</div>';
       h += '<div class="wk-card"><div class="wk-grid">' +
@@ -519,7 +519,7 @@ body { background: #f4efec; }
         h += '<tr class="' + (q.today ? 't ' : '') + (admin ? 'ed' : '') + '"' + (admin ? ' data-act="editday" data-i="' + q.i + '" data-h="' + q.h + '" data-w="' + q.w + '" data-n="' + esc(q.n) + '"' : '') + '><td>' + dname(q.d) + '<br><span class="wk-small">' + dlabel(q.d) + '</span></td><td><span class="wk-tag ' + kk[0] + '">' + kk[1] + '</span></td><td>' + (q.pay ? fmt(q.pay) : '-') + '</td><td>' + (q.n ? '<span>' + esc(q.n) + '</span>' : q.w ? fmt(q.w) : '') + '</td></tr>';
         if (admin && edit === q.i) {
           h += '<tr><td colspan="4"><div class="wk-modes"><button type="button" class="wk-mode" data-act="setEh" data-h="' + hpd + '">كامل</button><button type="button" class="wk-mode" data-act="setEh" data-h="' + (hpd / 2) + '">نص يوم</button></div>';
-          h += '<input class="wk-in" id="eh" type="number" inputmode="decimal" placeholder="عدد الساعات (فاضي = غياب)" value="' + esc(S.eh) + '"><input class="wk-in" id="ea" type="number" inputmode="decimal" placeholder="إجمالي السحب" value="' + esc(S.ea) + '"><input class="wk-in" id="en" placeholder="بيان" value="' + esc(S.en) + '"><button type="button" class="wk-btn wk-full"' + d + ' data-act="saveday" data-i="' + q.i + '">حفظ اليوم</button></td></tr>';
+          h += '<input class="wk-in" id="eh" type="number" inputmode="decimal" placeholder="عدد الساعات (فاضي = لم يسجل)" value="' + esc(S.eh) + '"><input class="wk-in" id="ea" type="number" inputmode="decimal" placeholder="إجمالي السحب" value="' + esc(S.ea) + '"><input class="wk-in" id="en" placeholder="بيان" value="' + esc(S.en) + '"><button type="button" class="wk-btn wk-full"' + d + ' data-act="saveday" data-i="' + q.i + '">حفظ اليوم</button></td></tr>';
         }
       }
       h += '</tbody></table></div><div class="wk-card" id="calcbox"></div>';
