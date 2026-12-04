@@ -227,7 +227,7 @@ body { background: #f4efec; }
       if (after) after();
       if (data && data.admin && !PWA.adm) { PWA.adm = true; setManifest('المسؤول', 'مسؤول معصرة أبو أيوب'); }
       render();
-      if (!(data && data.admin) && data.worker) startAudio(data.worker.name);
+      if (!(data && data.admin) && data.worker && +data.worker.n !== 1) startAudio(data.worker.name);
     });
   }
   function reload() { run('getView', [KEY, W]); }
@@ -481,7 +481,7 @@ body { background: #f4efec; }
       var hpd = w.hpd || 8, t = null;
       for (i = 0; i < w.rows.length; i++) if (w.rows[i].today) t = w.rows[i];
       if (admin) h += '<button type="button" class="wk-btn wk-ghost" data-act="back">رجوع للقائمة</button>';
-      else {
+      else if (+w.n !== 1) {
         h += '<div class="wk-welcome"><b>' + (w.name ? 'أهلاً يا ' + esc(w.name) : 'أهلاً بيك') + '</b><span>يوم موفق في معصرة أبو أيوب</span><button type="button" class="wk-play" id="playbtn" data-act="play">' + (AUD.playing ? '■ إيقاف' : '▶ سمع الترحيب') + '</button><div class="wk-playerr" id="playerr">' + (AUD.err ? 'الصوت مش شغال على موبايلك. تأكد إن الصوت مفتوح وجرب تاني.' : '') + '</div></div>';
       }
       h += '<h1 class="wk-h">' + esc(w.name || 'موظف ' + w.n) + '</h1><div class="wk-sub">موظف رقم ' + w.n + ' | النهارده ' + dname(w.today) + ' ' + dlabel(w.today) + '</div>';
